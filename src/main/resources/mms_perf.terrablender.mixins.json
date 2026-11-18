@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "package": "info.mudbourn.mmsperf.mixin.terrablender",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "info.mudbourn.mmsperf.mixin.terrablender.TerraBlenderMixinGate",
+  "mixins": [
+    "TerraBlenderAreaMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

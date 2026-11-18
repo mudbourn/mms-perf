@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "package": "info.mudbourn.mmsperf.mixin.bobby",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "info.mudbourn.mmsperf.mixin.bobby.BobbyMixinGate",
+  "client": [
+    "BobbySerializerMixin",
+    "BobbyVanillaLightMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

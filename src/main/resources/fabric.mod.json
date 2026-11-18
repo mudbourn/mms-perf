@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "mms_perf",
+  "version": "${version}",
+  "name": "MMS Perf",
+  "description": "Fair per-player chunk scheduling and worldgen speedups for servers, plus client memory and stall fixes for Bobby, Xaero's maps and leaked worlds.",
+  "authors": [
+    "mudbourn"
+  ],
+  "license": "GPL-3.0-only",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "info.mudbourn.mmsperf.MmsPerf"
+    ],
+    "client": [
+      "info.mudbourn.mmsperf.client.MmsPerfClient"
+    ]
+  },
+  "mixins": [
+    "mms_perf.worldgen.mixins.json",
+    "mms_perf.terrablender.mixins.json",
+    "mms_perf.bwg.mixins.json",
+    {
+      "config": "mms_perf.client.mixins.json",
+      "environment": "client"
+    },
+    {
+      "config": "mms_perf.bobby.mixins.json",
+      "environment": "client"
+    },
+    {
+      "config": "mms_perf.starlight.mixins.json",
+      "environment": "client"
+    },
+    {
+      "config": "mms_perf.xaerominimap.mixins.json",
+      "environment": "client"
+    },
+    {
+      "config": "mms_perf.xaeroworldmap.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

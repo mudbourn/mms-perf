@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "package": "info.mudbourn.mmsperf.mixin.xaerominimap",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "info.mudbourn.mmsperf.mixin.xaerominimap.XaeroMinimapMixinGate",
+  "client": [
+    "XaeroMinimapWriteBudgetMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

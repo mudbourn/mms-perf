@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "package": "info.mudbourn.mmsperf.mixin.xaeroworldmap",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "info.mudbourn.mmsperf.mixin.xaeroworldmap.XaeroWorldMapMixinGate",
+  "client": [
+    "XaeroWorldMapWriteBudgetMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

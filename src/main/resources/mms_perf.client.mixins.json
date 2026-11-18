@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "info.mudbourn.mmsperf.mixin.client",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "EntityRenderDispatcherAccessor",
+    "LivingEntityRendererAccessor",
+    "ModelBakerOperationCacheMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

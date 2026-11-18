@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "package": "info.mudbourn.mmsperf.mixin.bwg",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "info.mudbourn.mmsperf.mixin.bwg.BwgMixinGate",
+  "mixins": [
+    "BwgBasaltBarreraExtensionMixin",
+    "BwgBiomeManagerMixin",
+    "BwgCragGardenExtensionMixin",
+    "BwgSurfaceScopeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

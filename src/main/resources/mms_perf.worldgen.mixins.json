@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "package": "info.mudbourn.mmsperf.mixin.worldgen",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "ChunkGeneratorPossibleBiomesMixin",
+    "DiagChunkStallMixin",
+    "MovePlayerChunkGuardMixin",
+    "MoveTeleportPreloadMixin",
+    "ParityChunkGeneratorAccessor",
+    "ParityChunkGeneratorMixin",
+    "ParityChunkStatusTasksMixin",
+    "ResourceTemplateSourceCacheMixin",
+    "RustDensityMixin",
+    "SchedDistanceManagerAccessor",
+    "SchedPlayerTicketTrackerAccessor",
+    "SchedPlayerTicketTrackerMixin",
+    "TemplateSourceAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
