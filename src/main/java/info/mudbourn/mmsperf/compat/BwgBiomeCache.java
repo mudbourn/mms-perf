@@ -1,6 +1,7 @@
 package info.mudbourn.mmsperf.compat;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
@@ -9,6 +10,9 @@ import net.minecraft.world.level.biome.BiomeResolver;
 public final class BwgBiomeCache {
 
     private static final int MAX_ENTRIES = 65536;
+
+    private static final AtomicLong HITS = new AtomicLong();
+    private static final AtomicLong MISSES = new AtomicLong();
 
     private static final ThreadLocal<State> STATE = new ThreadLocal<>();
 
@@ -26,6 +30,11 @@ public final class BwgBiomeCache {
             STATE.set(state);
         }
         state.depth++;
+    }
+
+    // Drops any scope left open on the current thread.
+    public static void reset() {
+        STATE.remove();
     }
 
     // Closes a caching scope, dropping the cache when the last pass of the chunk ends.
@@ -61,7 +70,10 @@ public final class BwgBiomeCache {
         }
         long key = BlockPos.asLong(x, y, z);
         Holder<Biome> biome = state.biomes.get(key);
-        if (biome == null) {
+        if (biome != null) {
+            HITS.incrementAndGet();
+        } else {
+            MISSES.incrementAndGet();
             biome = source.getNoiseBiome(x, y, z);
             if (state.biomes.size() >= MAX_ENTRIES) {
                 state.biomes.clear();
@@ -69,6 +81,11 @@ public final class BwgBiomeCache {
             state.biomes.put(key, biome);
         }
         return biome;
+    }
+
+    // Lookups served from the cache and resolved by the source.
+    public static String summary() {
+        return "bwg biome cache hits=" + HITS.get() + " misses=" + MISSES.get();
     }
 
     private BwgBiomeCache() {

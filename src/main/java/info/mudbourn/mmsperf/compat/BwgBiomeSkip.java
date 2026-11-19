@@ -1,5 +1,6 @@
 package info.mudbourn.mmsperf.compat;
 
+import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.util.StaticCache2D;
@@ -17,9 +18,13 @@ public final class BwgBiomeSkip {
 
     private static final ThreadLocal<StaticCache2D<GenerationChunkHolder>> CACHE = new ThreadLocal<>();
 
+    private static final AtomicLong RAN = new AtomicLong();
+    private static final AtomicLong SKIPPED = new AtomicLong();
+
     // Remembers the surface step's chunk cache for the current thread.
     public static void begin(StaticCache2D<GenerationChunkHolder> cache) {
         CACHE.set(cache);
+        BwgBiomeCache.reset();
     }
 
     // Forgets the surface step's chunk cache.
@@ -27,8 +32,19 @@ public final class BwgBiomeSkip {
         CACHE.remove();
     }
 
-    // Whether a zoomed lookup in this chunk could return the biome; true when unsure.
+    // Extension runs allowed and skipped so far.
+    public static String summary() {
+        return "bwg extensions ran=" + RAN.get() + " skipped=" + SKIPPED.get();
+    }
+
+    // Whether a zoomed lookup in this chunk could return the biome, counting the answer; true when unsure.
     public static boolean mayContain(ChunkAccess chunk, Identifier biome) {
+        boolean may = lookup(chunk, biome);
+        (may ? RAN : SKIPPED).incrementAndGet();
+        return may;
+    }
+
+    private static boolean lookup(ChunkAccess chunk, Identifier biome) {
         StaticCache2D<GenerationChunkHolder> cache = CACHE.get();
         if (cache == null || !inVerticalRange(chunk)) {
             return true;

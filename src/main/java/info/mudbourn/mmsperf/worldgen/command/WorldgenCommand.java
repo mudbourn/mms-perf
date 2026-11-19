@@ -2,6 +2,7 @@ package info.mudbourn.mmsperf.worldgen.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import info.mudbourn.mmsperf.compat.BwgCommand;
 import info.mudbourn.mmsperf.worldgen.parity.ParityCommand;
 import info.mudbourn.mmsperf.worldgen.prechunk.PreChunkCommand;
 import info.mudbourn.mmsperf.worldgen.router.RouterCommand;
@@ -20,6 +21,7 @@ public final class WorldgenCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("mmswg")
             .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+        root.then(BwgCommand.build());
         root.then(SchedCommand.build());
         root.then(ParityCommand.build());
         root.then(RouterCommand.build());

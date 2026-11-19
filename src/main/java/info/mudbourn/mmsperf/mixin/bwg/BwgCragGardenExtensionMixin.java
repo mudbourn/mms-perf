@@ -1,7 +1,5 @@
 package info.mudbourn.mmsperf.mixin.bwg;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import info.mudbourn.mmsperf.compat.BwgBiomeCache;
 import info.mudbourn.mmsperf.compat.BwgBiomeSkip;
 import java.util.function.Function;
@@ -11,6 +9,10 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
 @Mixin(
@@ -19,22 +21,31 @@ import org.spongepowered.asm.mixin.Pseudo;
 )
 public abstract class BwgCragGardenExtensionMixin {
 
-    @WrapMethod(method = "runCragGardenExtension", remap = false, require = 0)
-    private static void mmsperf$scope(
+    @Inject(method = "runCragGardenExtension", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    private static void mmsperf$begin(
         Function<BlockPos, Holder<Biome>> biomeGetter,
         ChunkAccess chunk,
         long worldSeed,
-        Object noiseParameters,
-        Object cliffSpacingParams,
-        Operation<Void> original
+        @Coerce Object noiseParameters,
+        @Coerce Object cliffSpacingParams,
+        CallbackInfo ci
     ) {
-        BwgBiomeCache.enter();
-        try {
-            if (BwgBiomeSkip.mayContain(chunk, BwgBiomeSkip.CRAG_GARDENS)) {
-                original.call(biomeGetter, chunk, worldSeed, noiseParameters, cliffSpacingParams);
-            }
-        } finally {
-            BwgBiomeCache.exit(false);
+        if (BwgBiomeSkip.mayContain(chunk, BwgBiomeSkip.CRAG_GARDENS)) {
+            BwgBiomeCache.enter();
+        } else {
+            ci.cancel();
         }
+    }
+
+    @Inject(method = "runCragGardenExtension", at = @At("RETURN"), remap = false, require = 0)
+    private static void mmsperf$end(
+        Function<BlockPos, Holder<Biome>> biomeGetter,
+        ChunkAccess chunk,
+        long worldSeed,
+        @Coerce Object noiseParameters,
+        @Coerce Object cliffSpacingParams,
+        CallbackInfo ci
+    ) {
+        BwgBiomeCache.exit(false);
     }
 }

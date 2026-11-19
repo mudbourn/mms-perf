@@ -464,16 +464,17 @@ public final class DensityTranslator {
     // Walks the sampler-form spline a SplineFunction compiled to and returns its table index.
     private int splineTree(Object function, int[] coords) throws UnsupportedException, ReflectiveOperationException {
         Object multipoint = function;
-        if (function.getClass().getName().contains("BoundedFloatFunction")) {
-            Field constant = findField(function.getClass(), "val$value");
-            if (constant != null) {
-                float value = (float) constant.get(function);
-                return writer.addSpline(ProgramWriter.record(out -> {
-                    out.writeByte(0);
-                    out.writeFloat(value);
-                }));
-            }
-            multipoint = findField(function.getClass(), "val$multipoint").get(function);
+        Field constant = findField(function.getClass(), "val$value");
+        if (constant != null) {
+            float value = (float) constant.get(function);
+            return writer.addSpline(ProgramWriter.record(out -> {
+                out.writeByte(0);
+                out.writeFloat(value);
+            }));
+        }
+        Field wrapped = findField(function.getClass(), "val$multipoint");
+        if (wrapped != null) {
+            multipoint = wrapped.get(function);
         }
         String name = multipoint.getClass().getName();
         if (name.endsWith("CubicSpline$Constant")) {
