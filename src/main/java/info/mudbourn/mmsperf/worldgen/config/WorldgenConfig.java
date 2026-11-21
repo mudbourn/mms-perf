@@ -27,6 +27,7 @@ public final class WorldgenConfig {
     public Templates templates = new Templates();
     public PreChunk prechunk = new PreChunk();
     public Diagnostics diagnostics = new Diagnostics();
+    public Storage storage = new Storage();
 
     public static final class Scheduling {
         public boolean enabled = false;
@@ -139,6 +140,17 @@ public final class WorldgenConfig {
         public boolean diskCache = false;
     }
 
+    public static final class Storage {
+        public String regionCompression = "vanilla";
+
+        private void validate() {
+            if (!"vanilla".equals(regionCompression) && !"deflate".equals(regionCompression) && !"lz4".equals(regionCompression)) {
+                MmsPerf.LOG.warn("storage.region_compression = {} is not vanilla, deflate or lz4, using vanilla", regionCompression);
+                regionCompression = "vanilla";
+            }
+        }
+    }
+
     public static final class PreChunk {
         public boolean enabled = true;
         public int margin = 3;
@@ -211,11 +223,15 @@ public final class WorldgenConfig {
         if (diagnostics == null) {
             diagnostics = new Diagnostics();
         }
+        if (storage == null) {
+            storage = new Storage();
+        }
         scheduling.validate();
         parity.validate();
         rust.validate();
         prechunk.validate();
         diagnostics.validate();
+        storage.validate();
     }
 
     private void save() {

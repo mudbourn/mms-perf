@@ -11,11 +11,13 @@
     "ParityChunkGeneratorMixin",
     "ParityChunkStatusTasksMixin",
     "ResourceTemplateSourceCacheMixin",
+    "TemplateLoadInterruptGuardMixin",
     "RustDensityMixin",
     "SchedDistanceManagerAccessor",
     "SchedPlayerTicketTrackerAccessor",
     "SchedPlayerTicketTrackerMixin",
-    "TemplateSourceAccessor"
+    "TemplateSourceAccessor",
+    "VaultQuietUpdateMixin"
   ],
   "injectors": {
     "defaultRequire": 1

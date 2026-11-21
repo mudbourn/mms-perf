@@ -1,5 +1,6 @@
 package info.mudbourn.mmsperf;
 
+import info.mudbourn.mmsperf.storage.RegionCompression;
 import info.mudbourn.mmsperf.worldgen.command.WorldgenCommand;
 import info.mudbourn.mmsperf.worldgen.config.WorldgenConfig;
 import info.mudbourn.mmsperf.worldgen.move.TeleportPreload;
@@ -29,6 +30,7 @@ public class MmsPerf implements ModInitializer {
         Sched.init();
         PreChunk.init();
         TeleportPreload.init();
+        RegionCompression.init();
         LOG.info("MMS Perf loaded.");
     }
 }
