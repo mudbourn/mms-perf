@@ -22,6 +22,9 @@ public final class WorldLeakFix {
 
     public static volatile boolean ENABLED = true;
 
+    // Leawind's Third Person compat is switched off for now; set true to reset its aiming predicates on world change again.
+    private static final boolean LEAWIND_COMPAT = false;
+
     private static final String LEAWIND_AIMING =
         "io.github.leawind.thirdperson.internal.logic.scheduler.aiming.MinecraftItemPredicateIntegration";
     private static final String WTHIT_ACCESSOR = "mcp.mobius.waila.access.ClientAccessor";
@@ -81,7 +84,7 @@ public final class WorldLeakFix {
     }
 
     private static void resetLeawind() {
-        if (LEAWIND_CONNECTION == null || LEAWIND_PREDICATES == null || LEAWIND_EMPTY_PREDICATES == null) {
+        if (!LEAWIND_COMPAT || LEAWIND_CONNECTION == null || LEAWIND_PREDICATES == null || LEAWIND_EMPTY_PREDICATES == null) {
             return;
         }
         try {
