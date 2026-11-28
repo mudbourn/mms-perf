@@ -12,6 +12,7 @@
     "ParityChunkStatusTasksMixin",
     "ResourceTemplateSourceCacheMixin",
     "TemplateLoadInterruptGuardMixin",
+    "TemplateLoadUnlockedMixin",
     "RustDensityMixin",
     "SchedDistanceManagerAccessor",
     "SchedPlayerTicketTrackerAccessor",
