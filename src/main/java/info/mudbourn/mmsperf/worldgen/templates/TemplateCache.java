@@ -79,6 +79,9 @@ public final class TemplateCache {
             }
             CompoundTag raw = NbtIo.readCompressed(new ByteArrayInputStream(bytes), NbtAccounter.unlimitedHeap());
             int version = NbtUtils.getDataVersion(raw, DEFAULT_DATA_VERSION);
+            if (version >= SharedConstants.getCurrentVersion().dataVersion().version()) {
+                return Optional.empty();
+            }
             CompoundTag upgraded = NbtUtils.addCurrentDataVersion(
                 DataFixTypes.STRUCTURE.updateToCurrentVersion(fixer, raw, version)
             );
@@ -128,6 +131,11 @@ public final class TemplateCache {
             return NbtIo.readCompressed(stream, NbtAccounter.unlimitedHeap());
         } catch (IOException | RuntimeException e) {
             error("reading " + path.getFileName(), e);
+            try {
+                Files.deleteIfExists(path);
+            } catch (IOException ignored) {
+                ERRORS.incrementAndGet();
+            }
             return null;
         }
     }

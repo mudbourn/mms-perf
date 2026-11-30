@@ -137,7 +137,7 @@ public final class WorldgenConfig {
     }
 
     public static final class Templates {
-        public boolean diskCache = false;
+        public boolean diskCache = true;
     }
 
     public static final class Storage {
