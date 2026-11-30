@@ -149,4 +149,17 @@ def checkMixinPackages = tasks.register('checkMixinPackages', Exec) {
     }
 }
 
+// Fills the structure template disk cache from a folder of mod jars without a server
+tasks.register('bakeTemplates', JavaExec) {
+    dependsOn tasks.named('classes')
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'info.mudbourn.mmsperf.bake.TemplateBaker'
+    doFirst {
+        if (!project.hasProperty('mods') || !project.hasProperty('out')) {
+            throw new GradleException('Usage: ./gradlew bakeTemplates -Pmods=<mods folder> -Pout=<output folder>')
+        }
+        args project.property('mods'), project.property('out')
+    }
+}
+
 tasks.named('build') { dependsOn checkMixinPackages }

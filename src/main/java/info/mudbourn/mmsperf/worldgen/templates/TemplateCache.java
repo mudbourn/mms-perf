@@ -69,7 +69,7 @@ public final class TemplateCache {
             try (InputStream stream = resource.get().open()) {
                 bytes = stream.readAllBytes();
             }
-            Path path = directory().resolve(key(id, bytes) + ".nbt");
+            Path path = directory().resolve(key(id.toString(), bytes) + ".nbt");
             CompoundTag cached = read(path);
             if (cached != null) {
                 StructureTemplate template = reader.apply(cached);
@@ -78,13 +78,10 @@ public final class TemplateCache {
                 return Optional.of(template);
             }
             CompoundTag raw = NbtIo.readCompressed(new ByteArrayInputStream(bytes), NbtAccounter.unlimitedHeap());
-            int version = NbtUtils.getDataVersion(raw, DEFAULT_DATA_VERSION);
-            if (version >= SharedConstants.getCurrentVersion().dataVersion().version()) {
+            CompoundTag upgraded = upgrade(fixer, raw).orElse(null);
+            if (upgraded == null) {
                 return Optional.empty();
             }
-            CompoundTag upgraded = NbtUtils.addCurrentDataVersion(
-                DataFixTypes.STRUCTURE.updateToCurrentVersion(fixer, raw, version)
-            );
             StructureTemplate template = reader.apply(upgraded);
             write(path, upgraded);
             long misses = MISSES.incrementAndGet();
@@ -109,10 +106,11 @@ public final class TemplateCache {
         return dir;
     }
 
-    private static String key(Identifier id, byte[] bytes) {
+    // Computes the cache key from a template id and its raw file bytes.
+    public static String key(String id, byte[] bytes) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            digest.update(id.toString().getBytes(StandardCharsets.UTF_8));
+            digest.update(id.getBytes(StandardCharsets.UTF_8));
             digest.update((byte) 0);
             digest.update(Integer.toString(SharedConstants.getCurrentVersion().dataVersion().version()).getBytes(StandardCharsets.UTF_8));
             digest.update((byte) 0);
@@ -120,6 +118,29 @@ public final class TemplateCache {
             return HexFormat.of().formatHex(digest.digest());
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
+        }
+    }
+
+    // Upgrades a template to the current data version, or empty when it is already current.
+    public static Optional<CompoundTag> upgrade(DataFixer fixer, CompoundTag raw) {
+        int version = NbtUtils.getDataVersion(raw, DEFAULT_DATA_VERSION);
+        if (version >= SharedConstants.getCurrentVersion().dataVersion().version()) {
+            return Optional.empty();
+        }
+        return Optional.of(
+            NbtUtils.addCurrentDataVersion(DataFixTypes.STRUCTURE.updateToCurrentVersion(fixer, raw, version))
+        );
+    }
+
+    // Writes a compressed template through a temp file and an atomic move.
+    public static void writeAtomic(Path path, CompoundTag tag) throws IOException {
+        Path temp = Files.createTempFile(path.getParent(), "tmp", ".part");
+        try {
+            NbtIo.writeCompressed(tag, temp);
+            Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException | RuntimeException e) {
+            Files.deleteIfExists(temp);
+            throw e;
         }
     }
 
@@ -141,21 +162,11 @@ public final class TemplateCache {
     }
 
     private static void write(Path path, CompoundTag tag) {
-        Path temp = null;
         try {
-            temp = Files.createTempFile(path.getParent(), "tmp", ".part");
-            NbtIo.writeCompressed(tag, temp);
-            Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            writeAtomic(path, tag);
             WRITES.incrementAndGet();
         } catch (IOException | RuntimeException e) {
             error("writing " + path.getFileName(), e);
-            if (temp != null) {
-                try {
-                    Files.deleteIfExists(temp);
-                } catch (IOException ignored) {
-                    ERRORS.incrementAndGet();
-                }
-            }
         }
     }
 
