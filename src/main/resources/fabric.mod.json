@@ -21,6 +21,7 @@
     "mms_perf.worldgen.mixins.json",
     "mms_perf.terrablender.mixins.json",
     "mms_perf.bwg.mixins.json",
+    "mms_perf.netherdescent.mixins.json",
     {
       "config": "mms_perf.client.mixins.json",
       "environment": "client"
